@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Edge Sheet</title>
+<meta name="theme-color" content="#05030e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --bg:#05030e; --panel:rgba(16,12,38,.72); --panel2:rgba(26,20,58,.55);
+    --line:rgba(109,96,255,.28); --glow:rgba(56,224,255,.5);
+    --fg:#dfe6ff; --mut:#8a90b8; --cy:#38e0ff; --vi:#8b7bff; --gn:#3dffa8; --rd:#ff5d7e; --am:#ffd166;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(102,60,255,.22), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(26,200,255,.12), transparent 55%),
+      radial-gradient(700px 700px at 50% 120%, rgba(61,255,168,.07), transparent 60%),
+      var(--bg);
+    color:var(--fg); font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-block:calc(14px + env(safe-area-inset-top,0px)) 60px;
+    padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+    min-height:100vh;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+  .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .g{color:var(--gn)} .r{color:var(--rd)} .mut{color:var(--mut)}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px}
+  .mark{font-size:19px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--cy),var(--vi) 60%,var(--gn));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(56,224,255,.35))}
+  .asof{margin-left:auto;font-size:11px;color:var(--mut)}
+  .sub{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--vi);margin-bottom:14px}
+  .lvls{display:flex;gap:8px;margin:14px 0 18px}
+  .lvl{flex:1;text-align:center;padding:9px 4px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel2);color:var(--mut);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;
+    transition:all .25s}
+  .lvl.on{color:var(--cy);border-color:var(--glow);box-shadow:0 0 18px rgba(56,224,255,.25), inset 0 0 14px rgba(56,224,255,.07)}
+  .view{display:none}.view.on{display:block;animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);
+    box-shadow:0 0 0 1px rgba(56,224,255,.03), 0 8px 40px rgba(0,0,0,.45), inset 0 0 40px rgba(102,60,255,.05);
+    padding:16px 18px;margin-bottom:14px;backdrop-filter:blur(6px)}
+  .card h2{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--cy);margin-bottom:10px;
+    text-shadow:0 0 12px rgba(56,224,255,.4)}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px 3px 2px 0;
+    font-size:11.5px;background:rgba(56,224,255,.05)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px 8px 6px 0}
+  td{padding:5px 8px 5px 0;border-top:1px solid rgba(109,96,255,.14)}
+  .sym{font-weight:700;color:#fff}
+  .tablewrap{overflow-x:auto}
+  .play{padding:8px 0;border-top:1px solid rgba(109,96,255,.14);font-size:12.5px}
+  .play:first-child{border-top:0}
+  .theme{margin:8px 0}
+  .theme b{text-transform:capitalize;font-size:12px}
+  li{margin:6px 0 6px 16px;font-size:12.5px}
+  .big{font-size:21px;font-weight:700}
+  .bigrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .note{font-size:11px;color:var(--mut);margin-top:8px}
+  .foot{font-size:10.5px;color:var(--mut);text-align:center;margin-top:20px;letter-spacing:.06em}
+  svg{display:block;max-width:100%}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hcol{display:flex;flex-direction:column;gap:8px}
+  .hlab{text-align:center;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+  .tile{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:8px 4px;text-align:center;cursor:pointer;transition:all .2s}
+  .tile:hover{border-color:var(--glow);box-shadow:0 0 14px rgba(56,224,255,.2)}
+  .tile.champ{border-color:rgba(56,224,255,.55)}
+  .tile .cl{font-size:7.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+  .tile .ts{font-weight:800;font-size:14px;color:#fff}
+  .tile .te{font-size:12px;font-weight:700}
+  .tile .tm{font-size:9.5px;color:var(--mut)}
+  #champ-modal{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,3,14,.9);backdrop-filter:blur(6px);overflow-y:auto;padding:18px}
+  #champ-modal.on{display:block}
+  .mcard{max-width:720px;margin:26px auto;border:1px solid var(--glow);border-radius:18px;background:var(--panel);padding:18px;box-shadow:0 0 50px rgba(56,224,255,.15)}
+  .mx{float:right;border:1px solid var(--line);border-radius:9px;background:none;color:var(--mut);padding:3px 10px;font-size:11px;cursor:pointer}
+  .chgs{font-size:11px;color:var(--mut);margin-top:10px;border-top:1px solid rgba(109,96,255,.14);padding-top:8px}
+
+  /* ---- themes: ai (default) / terminal (Fallout CRT) / paper (old broadsheet) ---- */
+  body[data-etheme="terminal"]{
+    --bg:#050a05; --panel:rgba(8,20,8,.85); --panel2:rgba(10,26,10,.7);
+    --line:rgba(51,255,102,.3); --glow:rgba(51,255,102,.55);
+    --fg:#9dffb0; --mut:#4e8f5c; --cy:#33ff66; --vi:#a8ff9e; --gn:#33ff66; --rd:#ff6b4a; --am:#ffb347;
+    background:#050a05;
+    font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;
+    text-shadow:0 0 6px rgba(51,255,102,.35);
+  }
+  body[data-etheme="terminal"]::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+    mix-blend-mode:multiply;
+  }
+  body[data-etheme="terminal"] .mark{background:none;-webkit-background-clip:initial;background-clip:initial;
+    color:#33ff66;-webkit-text-fill-color:#33ff66;filter:drop-shadow(0 0 10px rgba(51,255,102,.6))}
+  body[data-etheme="terminal"] .card{box-shadow:inset 0 0 30px rgba(51,255,102,.06);backdrop-filter:none;border-radius:4px}
+  body[data-etheme="terminal"] .lvl,body[data-etheme="terminal"] .etheme,body[data-etheme="terminal"] .chip,body[data-etheme="terminal"] .tile{border-radius:3px}
+  body[data-etheme="paper"]{
+    --bg:#f3ecdc; --panel:#faf5e8; --panel2:#efe7d3;
+    --line:rgba(28,26,22,.25); --glow:rgba(122,46,46,.4);
+    --fg:#1c1a16; --mut:#6b6456; --cy:#7a2e2e; --vi:#2e5e4e; --gn:#2e5e4e; --rd:#8c2f1f; --am:#8a6d1a;
+    background:#f3ecdc;
+    font-family:Georgia,"Times New Roman",serif;
+    text-shadow:none;
+  }
+  body[data-etheme="paper"] .mark{background:none;-webkit-background-clip:initial;background-clip:initial;
+    color:#1c1a16;-webkit-text-fill-color:#1c1a16;filter:none;font-family:Georgia,serif;letter-spacing:.2em}
+  body[data-etheme="paper"] .card{box-shadow:none;backdrop-filter:none;border-radius:2px;border-color:rgba(28,26,22,.3)}
+  body[data-etheme="paper"] .card h2{text-shadow:none;border-bottom:1px solid rgba(28,26,22,.2);padding-bottom:4px}
+  body[data-etheme="paper"] .lvl,body[data-etheme="paper"] .etheme,body[data-etheme="paper"] .chip,body[data-etheme="paper"] .tile{border-radius:2px;background:#efe7d3}
+  body[data-etheme="paper"] .lvl.on,body[data-etheme="paper"] .etheme.on{box-shadow:none;border-color:#7a2e2e;color:#7a2e2e}
+  body[data-etheme="paper"] .tile:hover{box-shadow:none;border-color:#7a2e2e}
+  .ethemes{display:flex;gap:8px;margin:10px 0 2px}
+  .etheme{flex:1;text-align:center;padding:7px 4px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel2);color:var(--mut);font-size:10px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .25s}
+  .etheme.on{color:var(--cy);border-color:var(--glow)}
+
+  .q{float:right;border:1px solid var(--line);border-radius:50%;background:none;color:var(--mut);
+    width:17px;height:17px;line-height:15px;font-size:10px;cursor:pointer;text-align:center;padding:0}
+  .q:hover{color:var(--cy);border-color:var(--glow)}
+  .exp{display:none;font-size:11px;color:var(--mut);border-left:2px solid var(--line);
+    padding:4px 0 4px 8px;margin:6px 0 8px}
+  .exp.on{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="mark">Edge Sheet</span><span class="asof num">transmission 2026-12-23</span></header>
+  <div class="sub">signal intelligence &middot; the research record, graded in public</div>
+
+  <div class="ethemes" role="tablist" aria-label="theme">
+    <button class="etheme on" data-t="ai">AI Preferred</button>
+    <button class="etheme" data-t="terminal">Terminal</button>
+    <button class="etheme" data-t="paper">The Broadsheet</button>
+  </div>
+
+  <!-- MINIMALIST: the glance -->
+  <section class="view" id="v-simple">
+    <div class="card">
+      <h2>How the market is doing<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">One plain-words read of the whole tape, from breadth (how many stocks are in uptrends) and the volatility market. No jargon on purpose.</p>
+      <p class="big">Stressed. Big swings likely.</p>
+      <p class="note">Volatility markets are pricing near-term fear; moves get sharp in both directions. <span class='mut'>(last updated 2026-12-23 12:30 ET)</span></p>
+    </div>
+    <div class="card">
+      <h2>Today's play<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">The single highest-conviction open call. It only shows when historical confidence is 60%+ — well above a coin flip. Research record, not advice.</p>
+      <div class='bigrow'><span class='big num'>ASTX</span><span class='mut'>at $21.27</span><span class='num' style='margin-left:auto'><b class='g'>+12.5%</b> expected &middot; 67&#37; confidence</span></div><svg viewBox='0 0 560 130' width='100%'><path d='M 8.0 8.6 L 12.9 22.8 L 17.8 24.9 L 22.6 29.2 L 27.5 18.4 L 32.4 38.5 L 37.3 40.0 L 42.1 46.3 L 47.0 42.0 L 51.9 51.9 L 56.8 48.6 L 61.6 58.3 L 66.5 41.0 L 71.4 42.0 L 76.3 41.6 L 81.1 30.9 L 86.0 41.8 L 90.9 48.9 L 95.8 49.3 L 100.7 49.3 L 105.5 52.5 L 110.4 51.0 L 115.3 42.0 L 120.2 53.7 L 125.0 45.1 L 129.9 40.2 L 134.8 50.5 L 139.7 47.9 L 144.5 46.1 L 149.4 48.3 L 154.3 52.5 L 159.2 53.8 L 164.0 58.6 L 168.9 55.3 L 173.8 55.3 L 178.7 43.3 L 183.6 50.0 L 188.4 59.9 L 193.3 75.1 L 198.2 73.9 L 203.1 83.4 L 207.9 93.5 L 212.8 89.5 L 217.7 96.5 L 222.6 94.5 L 227.4 95.7 L 232.3 96.1 L 237.2 99.8 L 242.1 98.2 L 246.9 98.9 L 251.8 94.8 L 256.7 94.2 L 261.6 92.9 L 266.4 96.7 L 271.3 104.2 L 276.2 103.3 L 281.1 105.5 L 286.0 113.3 L 290.8 110.7 L 295.7 105.1 L 300.6 109.5 L 305.5 105.9 L 310.3 108.7 L 315.2 111.1 L 320.1 115.9 L 325.0 116.9 L 329.8 119.1 L 334.7 118.9 L 339.6 121.2 L 344.5 119.2 L 349.3 121.1 L 354.2 119.1 L 359.1 118.4 L 364.0 116.7 L 368.9 115.9 L 373.7 115.3 L 378.6 115.0 L 383.5 117.6 L 388.4 118.6 L 393.2 118.3 L 398.1 118.6 L 403.0 120.4 L 407.9 121.2 L 412.7 121.7 L 417.6 122.0 L 422.5 121.9 L 427.4 119.7 L 432.2 117.9 L 437.1 113.6 L 442.0 116.4' fill='none' stroke='#8a90b8' stroke-width='1.5'/><path d='M 442.0 116.4 L 552 105.1 L 552 124.3 Z' fill='#3dffa8' opacity='.12'/><line x1='442.0' y1='116.4' x2='552' y2='114.7' stroke='#3dffa8' stroke-width='1.8' stroke-dasharray='5 3'/><circle cx='442.0' cy='116.4' r='3.5' fill='#38e0ff'/><text x='552' y='101.1' font-size='10' text-anchor='end' fill='#3dffa8'>target 23.94 (+12.5%)</text></svg><p class='note'>Across 1,630 real past setups of this exact pattern, it ended higher 67&#37; of the time over about 80 trading days.</p><p class='note'>Stress-tested across <b>1.63 billion simulated trades</b> (1,630 real setups &times; 1,000,000 Monte Carlo alternate histories) &mdash; the edge held in 100.0&#37; of them.</p><p class='note' style='opacity:.7'>last updated 2026-12-23 12:30 ET</p>
+    </div>
+    <div class="card">
+      <h2>The one thing to remember</h2>
+      <p style="font-size:13px">A play only appears here when the model's historical confidence is well above a coin flip (60%+). No play means the honest answer is: don't force it today.</p>
+    </div>
+  </section>
+
+  <!-- AI PREFERRED: the glance + the why -->
+  <section class="view on" id="v-insight">
+    <div class="card">
+      <h2>How the market is doing<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">One plain-words read of the whole tape, from breadth (how many stocks are in uptrends) and the volatility market. No jargon on purpose.</p>
+      <p class="big">Stressed. Big swings likely.</p>
+      <p class="note">Volatility markets are pricing near-term fear; moves get sharp in both directions. <span class='mut'>(last updated 2026-12-23 12:30 ET)</span></p>
+    </div>
+    <div class="card">
+      <h2>Today's play &mdash; and why<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">Same play as the Minimalist view, plus the pattern that fired, the target cone and the historical record behind it.</p>
+      <div class='bigrow'><span class='big num'>ASTX</span><span class='mut'>at $21.27</span><span class='num' style='margin-left:auto'><b class='g'>+12.5%</b> expected &middot; 67&#37; confidence</span></div><svg viewBox='0 0 560 130' width='100%'><path d='M 8.0 8.6 L 12.9 22.8 L 17.8 24.9 L 22.6 29.2 L 27.5 18.4 L 32.4 38.5 L 37.3 40.0 L 42.1 46.3 L 47.0 42.0 L 51.9 51.9 L 56.8 48.6 L 61.6 58.3 L 66.5 41.0 L 71.4 42.0 L 76.3 41.6 L 81.1 30.9 L 86.0 41.8 L 90.9 48.9 L 95.8 49.3 L 100.7 49.3 L 105.5 52.5 L 110.4 51.0 L 115.3 42.0 L 120.2 53.7 L 125.0 45.1 L 129.9 40.2 L 134.8 50.5 L 139.7 47.9 L 144.5 46.1 L 149.4 48.3 L 154.3 52.5 L 159.2 53.8 L 164.0 58.6 L 168.9 55.3 L 173.8 55.3 L 178.7 43.3 L 183.6 50.0 L 188.4 59.9 L 193.3 75.1 L 198.2 73.9 L 203.1 83.4 L 207.9 93.5 L 212.8 89.5 L 217.7 96.5 L 222.6 94.5 L 227.4 95.7 L 232.3 96.1 L 237.2 99.8 L 242.1 98.2 L 246.9 98.9 L 251.8 94.8 L 256.7 94.2 L 261.6 92.9 L 266.4 96.7 L 271.3 104.2 L 276.2 103.3 L 281.1 105.5 L 286.0 113.3 L 290.8 110.7 L 295.7 105.1 L 300.6 109.5 L 305.5 105.9 L 310.3 108.7 L 315.2 111.1 L 320.1 115.9 L 325.0 116.9 L 329.8 119.1 L 334.7 118.9 L 339.6 121.2 L 344.5 119.2 L 349.3 121.1 L 354.2 119.1 L 359.1 118.4 L 364.0 116.7 L 368.9 115.9 L 373.7 115.3 L 378.6 115.0 L 383.5 117.6 L 388.4 118.6 L 393.2 118.3 L 398.1 118.6 L 403.0 120.4 L 407.9 121.2 L 412.7 121.7 L 417.6 122.0 L 422.5 121.9 L 427.4 119.7 L 432.2 117.9 L 437.1 113.6 L 442.0 116.4' fill='none' stroke='#8a90b8' stroke-width='1.5'/><path d='M 442.0 116.4 L 552 105.1 L 552 124.3 Z' fill='#3dffa8' opacity='.12'/><line x1='442.0' y1='116.4' x2='552' y2='114.7' stroke='#3dffa8' stroke-width='1.8' stroke-dasharray='5 3'/><circle cx='442.0' cy='116.4' r='3.5' fill='#38e0ff'/><text x='552' y='101.1' font-size='10' text-anchor='end' fill='#3dffa8'>target 23.94 (+12.5%)</text></svg><p class='note'>Across 1,630 real past setups of this exact pattern, it ended higher 67&#37; of the time over about 80 trading days.</p><p class='note'>Stress-tested across <b>1.63 billion simulated trades</b> (1,630 real setups &times; 1,000,000 Monte Carlo alternate histories) &mdash; the edge held in 100.0&#37; of them.</p><p class='note' style='opacity:.7'>last updated 2026-12-23 12:30 ET</p>
+    </div>
+    <div class="card">
+      <h2>Best performing model<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">Of all the pattern families the machine breeds and tests, the one earning the most per trade on data it never trained on.</p>
+      <div class='bigrow'><span class='big'>MACROSS</span><span class='num' style='margin-left:auto'><b class='g'>+21.9%</b>/trade &middot; won 53% of 8,287 real trades</span></div><p class='note'>The strongest model family out-of-sample, holding ~80d; the count is every real trade its champions made across the full universe since 2020. Simulation until the live record builds.</p><p class='note'>Stress-tested across <b>3.16 billion simulated trades</b> (3,156 real setups &times; 1,000,000 Monte Carlo alternate histories) &mdash; the edge held in 61.8&#37; of them.</p><p class='note' style='opacity:.7'>last updated 2026-12-23 12:30 ET</p>
+    </div>
+    <div class="card">
+      <h2>The record<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">Every call is written down before the outcome and graded after. Misses stay on the page.</p>
+      <p style="font-size:12.5px">0 graded live calls so far &mdash; every number above is simulation until the live record builds. We show the scoreboard either way.</p>
+    </div>
+  </section>
+
+  <!-- MAXIMUS: the full (still lean) console -->
+  <section class="view" id="v-pro">
+    <div class="card">
+      <h2>Regime readout<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">The four dials the models check before trading: market breadth, the volatility curve, short-vs-long fear, and where Bitcoin sits in its 4-year cycle.</p>
+      <div class="bigrow num">
+        <span>breadth&nbsp;<b class="big">22%</b>&nbsp;<span class="mut" style="font-size:11px">of tracked above 200dma</span></span>
+        <span>vol term structure&nbsp;<b class="big">0.86</b>&nbsp;<span class="mut" style="font-size:11px">&lt;1 = stress</span></span>
+        <span>fast fear&nbsp;<b class="big">0.82</b>&nbsp;<span class="mut" style="font-size:11px">VIX9D/VIX, &ge;1 = capitulation</span></span>
+        <span>BTC cycle&nbsp;<b class="big">0.67</b>&nbsp;<span class="mut" style="font-size:11px">phase of the 4-year cycle</span></span></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Champions board &mdash; day / week / month<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">The best current call at each holding horizon. Champion = highest conviction; dethronings are recorded with reasons.</p>
+      <div class='grid3'><div class='hcol'><div class='hlab'>Days</div><div class='tile champ' onclick="openChamp('day',0)"><div class='cl'>champion</div><div class='ts num'>IONL</div><div class='te num g'>+1.2%</div><div class='tm num'>56% &middot; 10d</div></div><div class='tile' onclick="openChamp('day',1)"><div class='ts num'>IONX</div><div class='te num g'>+1.2%</div><div class='tm num'>56% &middot; 10d</div></div><div class='tile' onclick="openChamp('day',2)"><div class='ts num'>MU</div><div class='te num g'>+1.2%</div><div class='tm num'>56% &middot; 10d</div></div></div><div class='hcol'><div class='hlab'>Weeks</div><div class='tile champ' onclick="openChamp('week',0)"><div class='cl'>champion</div><div class='ts num'>VFC</div><div class='te num g'>+1.1%</div><div class='tm num'>52% &middot; 20d</div></div><div class='tile' onclick="openChamp('week',1)"><div class='ts num'>TEAM</div><div class='te num g'>+1.1%</div><div class='tm num'>52% &middot; 20d</div></div><div class='tile' onclick="openChamp('week',2)"><div class='ts num'>WDAY</div><div class='te num g'>+1.1%</div><div class='tm num'>52% &middot; 20d</div></div></div><div class='hcol'><div class='hlab'>A month+</div><div class='tile champ' onclick="openChamp('month',0)"><div class='cl'>champion</div><div class='ts num'>ASTX</div><div class='te num g'>+12.5%</div><div class='tm num'>67% &middot; 80d</div></div><div class='tile' onclick="openChamp('month',1)"><div class='ts num'>TSLR</div><div class='te num g'>+12.5%</div><div class='tm num'>67% &middot; 80d</div></div><div class='tile' onclick="openChamp('month',2)"><div class='ts num'>TSLL</div><div class='te num g'>+12.5%</div><div class='tm num'>67% &middot; 80d</div></div></div></div>
+      <p class="note">Tap a tile for the chart, why the model picked it, and the news around it.</p>
+      <div class='chgs'><b style='font-size:9.5px;letter-spacing:.2em;text-transform:uppercase'>Champion changes</b><p style='margin-top:4px'><span class='num'>12-23</span> <b style='color:#fff'>month</b>: ABT &rarr; <b style='color:var(--cy)'>ASTX</b> &mdash; ABT's entry signal stopped firing - the setup resolved or the tape moved on; ASTX now carries the highest conviction</p><p style='margin-top:4px'><span class='num'>12-23</span> <b style='color:#fff'>week</b>: MLKN &rarr; <b style='color:var(--cy)'>VFC</b> &mdash; MLKN's entry signal stopped firing - the setup resolved or the tape moved on; VFC now carries the highest conviction</p><p style='margin-top:4px'><span class='num'>12-22</span> <b style='color:#fff'>month</b>: ABNB &rarr; <b style='color:var(--cy)'>ABT</b> &mdash; ABNB's entry signal stopped firing - the setup resolved or the tape moved on; ABT now carries the highest conviction</p></div>
+    </div>
+    <div class="card">
+      <h2>Best model per family &mdash; out-of-sample<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">Each family of entry patterns, scored only on trades from data the models never saw while learning.</p>
+      <div class="tablewrap"><table><thead><tr><th>family</th><th>E[r]/trade</th><th>PF</th><th>win</th><th>n</th><th>hold</th></tr></thead><tbody><tr><td class='sym'>MACROSS</td><td class='num g'>+21.9%</td><td class='num'>4.47</td><td class='num'>71%</td><td class='num mut'>55</td><td class='num'>80d</td></tr><tr><td class='sym'>DIP</td><td class='num g'>+16.8%</td><td class='num'>6.88</td><td class='num'>76%</td><td class='num mut'>1690</td><td class='num'>30d</td></tr><tr><td class='sym'>RSIMR</td><td class='num g'>+10.7%</td><td class='num'>6.67</td><td class='num'>76%</td><td class='num mut'>598</td><td class='num'>20d</td></tr><tr><td class='sym'>BREAKOUT</td><td class='num g'>+9.9%</td><td class='num'>2.55</td><td class='num'>62%</td><td class='num mut'>456</td><td class='num'>75d</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Forward record<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">The live scoreboard. Until calls mature and grade, every number on this page is simulation — said plainly.</p>
+      <p style="font-size:12.5px">0 graded live calls so far &mdash; every number above is simulation until the live record builds. We show the scoreboard either way.</p>
+      <p class="note">Promotion bar inside the research system: 30+ graded round trips at profit factor &ge; 1.5 before anything is even considered proven.</p>
+    </div>
+    <div class="card">
+      <h2>Method<button class="q" aria-label="what is this?">?</button></h2>
+      <p class="exp">How the sausage is made, in one paragraph.</p>
+      <p style="font-size:12px" class="mut">Price-pattern families tested across 26 years of daily bars with realistic friction; survivors re-tested on unseen eras and walk-forward splits; forward calls logged pre-outcome and graded post-close. The scoreboard includes the misses.</p>
+    </div>
+  </section>
+
+  <div id="champ-modal"><div class="mcard"></div></div>
+  <script type="application/json" id="champ-data">{"grid": {"day": [{"symbol": "IONL", "model": "XL:full:g1 MACROSS eod=0 fast=20 hold=10 slow=30", "family": "MACROSS", "entry_px": 6.16, "as_of": "2026-12-22", "expected_pct": 1.19, "p_win": 0.559, "pf": 1.46, "n_history": 4445, "hold_days": 10, "bucket": "day", "conviction": 0.664, "why": "fast trend average crossed above slow - a fresh uptrend signal. this exact rule earned +1.2%/trade across 4,445 unseen historical trades (PF 1.46, won 56%)"}, {"symbol": "IONX", "model": "XL:full:g1 MACROSS eod=0 fast=20 hold=10 slow=30", "family": "MACROSS", "entry_px": 10.67, "as_of": "2026-12-22", "expected_pct": 1.19, "p_win": 0.559, "pf": 1.46, "n_history": 4445, "hold_days": 10, "bucket": "day", "conviction": 0.664, "why": "fast trend average crossed above slow - a fresh uptrend signal. this exact rule earned +1.2%/trade across 4,445 unseen historical trades (PF 1.46, won 56%)"}, {"symbol": "MU", "model": "XL:full:g1 MACROSS eod=0 fast=20 hold=10 slow=30", "family": "MACROSS", "entry_px": 773.91, "as_of": "2026-12-22", "expected_pct": 1.19, "p_win": 0.559, "pf": 1.46, "n_history": 4445, "hold_days": 10, "bucket": "day", "conviction": 0.664, "why": "fast trend average crossed above slow - a fresh uptrend signal. this exact rule earned +1.2%/trade across 4,445 unseen historical trades (PF 1.46, won 56%)"}], "week": [{"symbol": "VFC", "model": "XL:modern:g1 RSIMR eod=0 hold=20 rsi=40 tf_up=1", "family": "RSIMR", "entry_px": 17.39, "as_of": "2026-12-22", "expected_pct": 1.15, "p_win": 0.518, "pf": 1.29, "n_history": 4300, "hold_days": 20, "bucket": "week", "conviction": 0.594, "why": "RSI washed out to 39 (model's bar: <= 40) - exhausted sellers, the mean-reversion setup. this exact rule earned +1.1%/trade across 4,300 unseen historical trades (PF 1.29, won 52%)"}, {"symbol": "TEAM", "model": "XL:modern:g1 RSIMR eod=0 hold=20 rsi=40 tf_up=1", "family": "RSIMR", "entry_px": 127.43, "as_of": "2026-12-22", "expected_pct": 1.15, "p_win": 0.518, "pf": 1.29, "n_history": 4300, "hold_days": 20, "bucket": "week", "conviction": 0.594, "why": "RSI washed out to 37 (model's bar: <= 40) - exhausted sellers, the mean-reversion setup. this exact rule earned +1.1%/trade across 4,300 unseen historical trades (PF 1.29, won 52%)"}, {"symbol": "WDAY", "model": "XL:modern:g1 RSIMR eod=0 hold=20 rsi=40 tf_up=1", "family": "RSIMR", "entry_px": 165.3, "as_of": "2026-12-22", "expected_pct": 1.15, "p_win": 0.518, "pf": 1.29, "n_history": 4300, "hold_days": 20, "bucket": "week", "conviction": 0.594, "why": "RSI washed out to 39 (model's bar: <= 40) - exhausted sellers, the mean-reversion setup. this exact rule earned +1.1%/trade across 4,300 unseen historical trades (PF 1.29, won 52%)"}], "month": [{"symbol": "ASTX", "model": "XL:full:g1 MACROSS eod=0 fast=3 hold=80 slow=30", "family": "MACROSS", "entry_px": 21.27, "as_of": "2026-12-22", "expected_pct": 12.53, "p_win": 0.666, "pf": 3.24, "n_history": 2306, "hold_days": 80, "bucket": "month", "conviction": 8.345, "why": "fast trend average crossed above slow - a fresh uptrend signal. this exact rule earned +12.5%/trade across 2,306 unseen historical trades (PF 3.24, won 67%)"}, {"symbol": "TSLR", "model": "XL:full:g1 MACROSS eod=0 fast=3 hold=80 slow=30", "family": "MACROSS", "entry_px": 17.21, "as_of": "2026-12-22", "expected_pct": 12.53, "p_win": 0.666, "pf": 3.24, "n_history": 2306, "hold_days": 80, "bucket": "month", "conviction": 8.345, "why": "fast trend average crossed above slow - a fresh uptrend signal. this exact rule earned +12.5%/trade across 2,306 unseen historical trades (PF 3.24, won 67%)"}, {"symbol": "TSLL", "model": "XL:full:g1 MACROSS eod=0 fast=3 hold=80 slow=30", "family": "MACROSS", "entry_px": 9.9, "as_of": "2026-12-22", "expected_pct": 12.53, "p_win": 0.666, "pf": 3.24, "n_history": 2306, "hold_days": 80, "bucket": "month", "conviction": 8.345, "why": "fast trend average crossed above slow - a fresh uptrend signal. this exact rule earned +12.5%/trade across 2,306 unseen historical trades (PF 3.24, won 67%)"}]}, "charts": {"ASTX": [["2026-08-17", 183.0], ["2026-08-18", 161.76], ["2026-08-19", 158.64], ["2026-08-20", 152.16], ["2026-08-21", 168.36], ["2026-08-24", 138.12], ["2026-08-25", 135.96], ["2026-08-26", 126.48], ["2026-08-27", 132.9], ["2026-08-28", 118.08], ["2026-08-31", 123.0], ["2026-09-01", 108.48], ["2026-09-02", 134.4], ["2026-09-03", 132.96], ["2026-09-04", 133.56], ["2026-09-08", 149.52], ["2026-09-09", 133.2], ["2026-09-10", 122.52], ["2026-09-11", 122.04], ["2026-09-14", 122.04], ["2026-09-15", 117.12], ["2026-09-16", 119.4], ["2026-09-17", 132.96], ["2026-09-18", 115.32], ["2026-09-21", 128.28], ["2026-09-22", 135.6], ["2026-09-23", 120.24], ["2026-09-24", 124.08], ["2026-09-25", 126.84], ["2026-09-28", 123.48], ["2026-09-29", 117.12], ["2026-09-30", 115.2], ["2026-10-01", 108.0], ["2026-10-02", 113.04], ["2026-10-05", 112.92], ["2026-10-06", 131.04], ["2026-10-07", 120.96], ["2026-10-08", 106.08], ["2026-10-09", 83.28], ["2026-10-12", 85.08], ["2026-10-13", 70.8], ["2026-10-14", 55.68], ["2026-10-15", 61.68], ["2026-10-16", 51.12], ["2026-10-19", 54.24], ["2026-10-20", 52.32], ["2026-10-21", 51.84], ["2026-10-22", 46.2], ["2026-10-23", 48.6], ["2026-10-26", 47.64], ["2026-10-27", 53.76], ["2026-10-28", 54.6], ["2026-10-29", 56.52], ["2026-10-30", 50.88], ["2026-11-02", 39.6], ["2026-11-03", 41.04], ["2026-11-04", 37.68], ["2026-11-05", 26.04], ["2026-11-06", 29.88], ["2026-11-09", 38.28], ["2026-11-10", 31.62], ["2026-11-11", 37.08], ["2026-11-12", 32.88], ["2026-11-13", 29.22], ["2026-11-16", 22.02], ["2026-11-17", 20.52], ["2026-11-18", 17.22], ["2026-11-19", 17.52], ["2026-11-20", 14.16], ["2026-11-23", 17.16], ["2026-11-24", 14.28], ["2026-11-25", 17.28], ["2026-11-27", 18.36], ["2026-11-30", 20.82], ["2026-12-01", 22.08], ["2026-12-02", 22.94], ["2026-12-03", 23.36], ["2026-12-04", 19.54], ["2026-12-07", 18.1], ["2026-12-08", 18.45], ["2026-12-09", 18.1], ["2026-12-10", 15.38], ["2026-12-11", 14.11], ["2026-12-14", 13.43], ["2026-12-15", 13.0], ["2026-12-16", 13.09], ["2026-12-17", 16.38], ["2026-12-18", 19.12], ["2026-12-21", 25.48], ["2026-12-22", 21.27]], "TSLL": [["2026-08-17", 8.55], ["2026-08-18", 8.42], ["2026-08-19", 9.13], ["2026-08-20", 8.82], ["2026-08-21", 9.7], ["2026-08-24", 8.98], ["2026-08-25", 9.03], ["2026-08-26", 8.81], ["2026-08-27", 9.24], ["2026-08-28", 8.92], ["2026-08-31", 9.9], ["2026-09-01", 9.27], ["2026-09-02", 9.3], ["2026-09-03", 10.31], ["2026-09-04", 9.09], ["2026-09-08", 9.8], ["2026-09-09", 9.78], ["2026-09-10", 9.55], ["2026-09-11", 9.64], ["2026-09-14", 9.3], ["2026-09-15", 9.19], ["2026-09-16", 9.24], ["2026-09-17", 9.64], ["2026-09-18", 9.56], ["2026-09-21", 10.12], ["2026-09-22", 10.3], ["2026-09-23", 10.39], ["2026-09-24", 10.25], ["2026-09-25", 9.94], ["2026-09-28", 9.15], ["2026-09-29", 8.92], ["2026-09-30", 9.01], ["2026-10-01", 8.97], ["2026-10-02", 9.8], ["2026-10-05", 10.21], ["2026-10-06", 10.31], ["2026-10-07", 10.15], ["2026-10-08", 10.01], ["2026-10-09", 10.4], ["2026-10-12", 10.15], ["2026-10-13", 10.0], ["2026-10-14", 9.58], ["2026-10-15", 9.32], ["2026-10-16", 8.91], ["2026-10-19", 9.57], ["2026-10-20", 9.86], ["2026-10-21", 10.52], ["2026-10-22", 9.88], ["2026-10-23", 9.76], ["2026-10-26", 10.76], ["2026-10-27", 11.63], ["2026-10-28", 11.45], ["2026-10-29", 11.39], ["2026-10-30", 11.17], ["2026-11-02", 11.39], ["2026-11-03", 11.07], ["2026-11-04", 10.37], ["2026-11-05", 8.1], ["2026-11-06", 8.8], ["2026-11-09", 9.76], ["2026-11-10", 9.85], ["2026-11-11", 10.42], ["2026-11-12", 10.77], ["2026-11-13", 10.37], ["2026-11-16", 9.8], ["2026-11-17", 9.81], ["2026-11-18", 10.0], ["2026-11-19", 9.53], ["2026-11-20", 8.07], ["2026-11-23", 9.91], ["2026-11-24", 9.87], ["2026-11-25", 9.62], ["2026-11-27", 10.64], ["2026-11-30", 11.31], ["2026-12-01", 11.93], ["2026-12-02", 11.92], ["2026-12-03", 11.93], ["2026-12-04", 11.13], ["2026-12-07", 8.84], ["2026-12-08", 8.66], ["2026-12-09", 7.92], ["2026-12-10", 7.84], ["2026-12-11", 7.91], ["2026-12-14", 8.5], ["2026-12-15", 8.68], ["2026-12-16", 8.54], ["2026-12-17", 9.13], ["2026-12-18", 9.95], ["2026-12-21", 9.86], ["2026-12-22", 9.9]], "IONL": [["2026-08-17", 18.72], ["2026-08-18", 16.51], ["2026-08-19", 15.9], ["2026-08-20", 14.62], ["2026-08-21", 16.86], ["2026-08-24", 14.06], ["2026-08-25", 14.74], ["2026-08-26", 13.31], ["2026-08-27", 14.84], ["2026-08-28", 12.6], ["2026-08-31", 12.63], ["2026-09-01", 11.64], ["2026-09-02", 11.6], ["2026-09-03", 12.4], ["2026-09-04", 12.73], ["2026-09-08", 13.35], ["2026-09-09", 11.79], ["2026-09-10", 11.03], ["2026-09-11", 10.89], ["2026-09-14", 11.36], ["2026-09-15", 11.02], ["2026-09-16", 10.91], ["2026-09-17", 12.99], ["2026-09-18", 12.27], ["2026-09-21", 13.05], ["2026-09-22", 13.17], ["2026-09-23", 14.39], ["2026-09-24", 15.98], ["2026-09-25", 16.37], ["2026-09-28", 15.7], ["2026-09-29", 15.15], ["2026-09-30", 15.18], ["2026-10-01", 15.18], ["2026-10-02", 15.0], ["2026-10-05", 14.48], ["2026-10-06", 14.72], ["2026-10-07", 13.42], ["2026-10-08", 12.19], ["2026-10-09", 12.46], ["2026-10-12", 10.18], ["2026-10-13", 9.28], ["2026-10-14", 7.51], ["2026-10-15", 8.92], ["2026-10-16", 7.33], ["2026-10-19", 7.09], ["2026-10-20", 7.3], ["2026-10-21", 7.78], ["2026-10-22", 7.2], ["2026-10-23", 7.26], ["2026-10-26", 7.0], ["2026-10-27", 8.03], ["2026-10-28", 7.77], ["2026-10-29", 7.41], ["2026-10-30", 6.62], ["2026-11-02", 5.81], ["2026-11-03", 6.54], ["2026-11-04", 6.34], ["2026-11-05", 5.04], ["2026-11-06", 7.32], ["2026-11-09", 8.57], ["2026-11-10", 8.38], ["2026-11-11", 7.93], ["2026-11-12", 6.43], ["2026-11-13", 5.61], ["2026-11-16", 4.67], ["2026-11-17", 4.09], ["2026-11-18", 3.64], ["2026-11-19", 3.4], ["2026-11-20", 2.81], ["2026-11-23", 3.52], ["2026-11-24", 3.22], ["2026-11-25", 3.55], ["2026-11-27", 4.0], ["2026-11-30", 4.39], ["2026-12-01", 4.93], ["2026-12-02", 5.24], ["2026-12-03", 7.37], ["2026-12-04", 5.78], ["2026-12-07", 5.89], ["2026-12-08", 5.83], ["2026-12-09", 6.25], ["2026-12-10", 5.42], ["2026-12-11", 5.02], ["2026-12-14", 4.82], ["2026-12-15", 5.28], ["2026-12-16", 5.35], ["2026-12-17", 6.46], ["2026-12-18", 7.86], ["2026-12-21", 7.64], ["2026-12-22", 6.16]], "TSLR": [["2026-08-17", 14.85], ["2026-08-18", 14.62], ["2026-08-19", 15.86], ["2026-08-20", 15.29], ["2026-08-21", 16.85], ["2026-08-24", 15.58], ["2026-08-25", 15.68], ["2026-08-26", 15.27], ["2026-08-27", 16.05], ["2026-08-28", 15.51], ["2026-08-31", 17.21], ["2026-09-01", 16.08], ["2026-09-02", 16.17], ["2026-09-03", 17.91], ["2026-09-04", 15.78], ["2026-09-08", 17.03], ["2026-09-09", 17.0], ["2026-09-10", 16.6], ["2026-09-11", 16.76], ["2026-09-14", 16.15], ["2026-09-15", 15.92], ["2026-09-16", 16.04], ["2026-09-17", 16.77], ["2026-09-18", 16.59], ["2026-09-21", 17.61], ["2026-09-22", 17.93], ["2026-09-23", 18.04], ["2026-09-24", 17.84], ["2026-09-25", 17.25], ["2026-09-28", 15.88], ["2026-09-29", 15.49], ["2026-09-30", 15.63], ["2026-10-01", 15.58], ["2026-10-02", 17.04], ["2026-10-05", 17.77], ["2026-10-06", 17.94], ["2026-10-07", 17.66], ["2026-10-08", 17.39], ["2026-10-09", 18.11], ["2026-10-12", 17.66], ["2026-10-13", 17.39], ["2026-10-14", 16.64], ["2026-10-15", 16.24], ["2026-10-16", 15.49], ["2026-10-19", 16.66], ["2026-10-20", 17.19], ["2026-10-21", 18.31], ["2026-10-22", 17.21], ["2026-10-23", 16.97], ["2026-10-26", 18.74], ["2026-10-27", 20.21], ["2026-10-28", 19.92], ["2026-10-29", 19.77], ["2026-10-30", 19.42], ["2026-11-02", 19.79], ["2026-11-03", 19.24], ["2026-11-04", 17.98], ["2026-11-05", 14.07], ["2026-11-06", 15.27], ["2026-11-09", 16.96], ["2026-11-10", 17.1], ["2026-11-11", 18.09], ["2026-11-12", 18.73], ["2026-11-13", 18.02], ["2026-11-16", 17.04], ["2026-11-17", 17.06], ["2026-11-18", 17.39], ["2026-11-19", 16.53], ["2026-11-20", 14.03], ["2026-11-23", 17.22], ["2026-11-24", 17.12], ["2026-11-25", 16.71], ["2026-11-27", 18.48], ["2026-11-30", 19.65], ["2026-12-01", 20.74], ["2026-12-02", 20.73], ["2026-12-03", 20.72], ["2026-12-04", 19.35], ["2026-12-07", 15.32], ["2026-12-08", 15.04], ["2026-12-09", 13.75], ["2026-12-10", 13.65], ["2026-12-11", 13.74], ["2026-12-14", 14.79], ["2026-12-15", 15.07], ["2026-12-16", 14.85], ["2026-12-17", 15.86], ["2026-12-18", 17.3], ["2026-12-21", 17.15], ["2026-12-22", 17.21]], "WDAY": [["2026-08-17", 191.18], ["2026-08-18", 190.63], ["2026-08-19", 198.42], ["2026-08-20", 197.32], ["2026-08-21", 200.01], ["2026-08-24", 199.15], ["2026-08-25", 194.42], ["2026-08-26", 190.75], ["2026-08-27", 193.57], ["2026-08-28", 204.72], ["2026-08-31", 197.45], ["2026-09-01", 198.38], ["2026-09-02", 200.87], ["2026-09-03", 206.92], ["2026-09-04", 195.79], ["2026-09-08", 186.28], ["2026-09-09", 186.05], ["2026-09-10", 185.09], ["2026-09-11", 185.7], ["2026-09-14", 194.21], ["2026-09-15", 190.67], ["2026-09-16", 187.76], ["2026-09-17", 199.28], ["2026-09-18", 193.87], ["2026-09-21", 191.92], ["2026-09-22", 188.23], ["2026-09-23", 192.38], ["2026-09-24", 190.99], ["2026-09-25", 189.45], ["2026-09-28", 188.6], ["2026-09-29", 189.17], ["2026-09-30", 190.46], ["2026-10-01", 186.75], ["2026-10-02", 186.14], ["2026-10-05", 188.96], ["2026-10-06", 186.55], ["2026-10-07", 184.26], ["2026-10-08", 187.81], ["2026-10-09", 186.59], ["2026-10-12", 188.25], ["2026-10-13", 186.02], ["2026-10-14", 188.77], ["2026-10-15", 196.63], ["2026-10-16", 190.81], ["2026-10-19", 195.2], ["2026-10-20", 203.98], ["2026-10-21", 202.96], ["2026-10-22", 209.99], ["2026-10-23", 209.99], ["2026-10-26", 208.5], ["2026-10-27", 205.46], ["2026-10-28", 204.36], ["2026-10-29", 195.46], ["2026-10-30", 197.82], ["2026-11-02", 198.13], ["2026-11-03", 197.94], ["2026-11-04", 201.84], ["2026-11-05", 200.17], ["2026-11-06", 192.9], ["2026-11-09", 190.21], ["2026-11-10", 188.89], ["2026-11-11", 191.16], ["2026-11-12", 190.64], ["2026-11-13", 196.45], ["2026-11-16", 194.06], ["2026-11-17", 182.8], ["2026-11-18", 177.45], ["2026-11-19", 173.36], ["2026-11-20", 174.52], ["2026-11-23", 176.08], ["2026-11-24", 179.23], ["2026-11-25", 180.44], ["2026-11-27", 181.93], ["2026-11-30", 177.6], ["2026-12-01", 173.2], ["2026-12-02", 176.15], ["2026-12-03", 170.55], ["2026-12-04", 173.52], ["2026-12-07", 171.19], ["2026-12-08", 176.4], ["2026-12-09", 172.24], ["2026-12-10", 166.35], ["2026-12-11", 163.99], ["2026-12-14", 163.14], ["2026-12-15", 161.22], ["2026-12-16", 160.31], ["2026-12-17", 162.49], ["2026-12-18", 164.01], ["2026-12-21", 165.43], ["2026-12-22", 165.3]], "MU": [["2026-08-17", 1011.59], ["2026-08-18", 940.61], ["2026-08-19", 936.96], ["2026-08-20", 974.18], ["2026-08-21", 966.63], ["2026-08-24", 910.29], ["2026-08-25", 932.82], ["2026-08-26", 938.25], ["2026-08-27", 935.24], ["2026-08-28", 932.71], ["2026-08-31", 958.58], ["2026-09-01", 933.29], ["2026-09-02", 955.93], ["2026-09-03", 958.01], ["2026-09-04", 1016.43], ["2026-09-08", 1000.1], ["2026-09-09", 1027.61], ["2026-09-10", 977.26], ["2026-09-11", 975.11], ["2026-09-14", 923.88], ["2026-09-15", 927.45], ["2026-09-16", 926.4], ["2026-09-17", 977.35], ["2026-09-18", 1015.64], ["2026-09-21", 1043.8], ["2026-09-22", 1095.99], ["2026-09-23", 1071.71], ["2026-09-24", 1080.36], ["2026-09-25", 1082.11], ["2026-09-28", 1053.81], ["2026-09-29", 1064.91], ["2026-09-30", 1064.94], ["2026-10-01", 1097.22], ["2026-10-02", 1074.72], ["2026-10-05", 1063.79], ["2026-10-06", 1045.4], ["2026-10-07", 1087.83], ["2026-10-08", 1035.68], ["2026-10-09", 1028.84], ["2026-10-12", 988.88], ["2026-10-13", 953.04], ["2026-10-14", 914.13], ["2026-10-15", 931.24], ["2026-10-16", 878.84], ["2026-10-19", 904.9], ["2026-10-20", 896.07], ["2026-10-21", 913.67], ["2026-10-22", 856.49], ["2026-10-23", 877.55], ["2026-10-26", 903.7], ["2026-10-27", 928.76], ["2026-10-28", 983.23], ["2026-10-29", 934.27], ["2026-10-30", 884.74], ["2026-11-02", 833.59], ["2026-11-03", 855.1], ["2026-11-04", 795.23], ["2026-11-05", 656.39], ["2026-11-06", 690.0], ["2026-11-09", 733.15], ["2026-11-10", 725.11], ["2026-11-11", 811.3], ["2026-11-12", 798.44], ["2026-11-13", 778.31], ["2026-11-16", 719.02], ["2026-11-17", 712.42], ["2026-11-18", 705.27], ["2026-11-19", 690.44], ["2026-11-20", 594.51], ["2026-11-23", 707.7], ["2026-11-24", 629.79], ["2026-11-25", 601.25], ["2026-11-27", 646.95], ["2026-11-30", 690.46], ["2026-12-01", 731.58], ["2026-12-02", 719.51], ["2026-12-03", 761.1], ["2026-12-04", 727.08], ["2026-12-07", 678.12], ["2026-12-08", 665.15], ["2026-12-09", 739.08], ["2026-12-10", 709.77], ["2026-12-11", 756.75], ["2026-12-14", 739.65], ["2026-12-15", 743.26], ["2026-12-16", 801.79], ["2026-12-17", 859.81], ["2026-12-18", 806.37], ["2026-12-21", 800.0], ["2026-12-22", 773.91]], "IONX": [["2026-08-17", 34.35], ["2026-08-18", 30.31], ["2026-08-19", 29.26], ["2026-08-20", 26.75], ["2026-08-21", 30.82], ["2026-08-24", 25.73], ["2026-08-25", 26.92], ["2026-08-26", 24.38], ["2026-08-27", 27.19], ["2026-08-28", 22.98], ["2026-08-31", 23.04], ["2026-09-01", 21.38], ["2026-09-02", 21.13], ["2026-09-03", 22.7], ["2026-09-04", 23.11], ["2026-09-08", 24.28], ["2026-09-09", 21.43], ["2026-09-10", 19.96], ["2026-09-11", 19.81], ["2026-09-14", 20.61], ["2026-09-15", 20.04], ["2026-09-16", 19.83], ["2026-09-17", 23.55], ["2026-09-18", 22.11], ["2026-09-21", 23.64], ["2026-09-22", 23.91], ["2026-09-23", 26.0], ["2026-09-24", 28.87], ["2026-09-25", 29.5], ["2026-09-28", 28.27], ["2026-09-29", 27.45], ["2026-09-30", 27.41], ["2026-10-01", 27.52], ["2026-10-02", 27.11], ["2026-10-05", 26.2], ["2026-10-06", 26.58], ["2026-10-07", 24.15], ["2026-10-08", 21.9], ["2026-10-09", 22.34], ["2026-10-12", 18.25], ["2026-10-13", 16.69], ["2026-10-14", 13.49], ["2026-10-15", 15.95], ["2026-10-16", 13.09], ["2026-10-19", 12.64], ["2026-10-20", 13.02], ["2026-10-21", 13.84], ["2026-10-22", 12.85], ["2026-10-23", 12.92], ["2026-10-26", 12.5], ["2026-10-27", 14.35], ["2026-10-28", 13.86], ["2026-10-29", 13.19], ["2026-10-30", 11.8], ["2026-11-02", 10.32], ["2026-11-03", 11.65], ["2026-11-04", 11.23], ["2026-11-05", 8.99], ["2026-11-06", 13.01], ["2026-11-09", 15.18], ["2026-11-10", 14.8], ["2026-11-11", 14.02], ["2026-11-12", 11.42], ["2026-11-13", 9.91], ["2026-11-16", 8.27], ["2026-11-17", 7.22], ["2026-11-18", 6.42], ["2026-11-19", 5.99], ["2026-11-20", 4.93], ["2026-11-23", 6.18], ["2026-11-24", 5.67], ["2026-11-25", 6.21], ["2026-11-27", 6.96], ["2026-11-30", 7.68], ["2026-12-01", 8.63], ["2026-12-02", 9.16], ["2026-12-03", 12.89], ["2026-12-04", 10.12], ["2026-12-07", 10.28], ["2026-12-08", 10.18], ["2026-12-09", 10.91], ["2026-12-10", 9.44], ["2026-12-11", 8.74], ["2026-12-14", 8.39], ["2026-12-15", 9.2], ["2026-12-16", 9.29], ["2026-12-17", 11.2], ["2026-12-18", 13.64], ["2026-12-21", 13.25], ["2026-12-22", 10.67]], "TEAM": [["2026-08-17", 158.34], ["2026-08-18", 163.0], ["2026-08-19", 174.23], ["2026-08-20", 174.92], ["2026-08-21", 171.81], ["2026-08-24", 171.33], ["2026-08-25", 166.49], ["2026-08-26", 168.47], ["2026-08-27", 185.62], ["2026-08-28", 190.41], ["2026-08-31", 194.17], ["2026-09-01", 187.03], ["2026-09-02", 186.44], ["2026-09-03", 194.68], ["2026-09-04", 189.58], ["2026-09-08", 176.42], ["2026-09-09", 177.74], ["2026-09-10", 179.57], ["2026-09-11", 179.7], ["2026-09-14", 192.77], ["2026-09-15", 189.81], ["2026-09-16", 190.28], ["2026-09-17", 192.53], ["2026-09-18", 192.02], ["2026-09-21", 195.67], ["2026-09-22", 188.65], ["2026-09-23", 195.08], ["2026-09-24", 192.61], ["2026-09-25", 187.74], ["2026-09-28", 178.54], ["2026-09-29", 175.96], ["2026-09-30", 179.29], ["2026-10-01", 189.91], ["2026-10-02", 187.89], ["2026-10-05", 196.65], ["2026-10-06", 193.98], ["2026-10-07", 195.79], ["2026-10-08", 203.57], ["2026-10-09", 206.79], ["2026-10-12", 207.75], ["2026-10-13", 208.04], ["2026-10-14", 204.66], ["2026-10-15", 217.12], ["2026-10-16", 207.82], ["2026-10-19", 214.75], ["2026-10-20", 221.11], ["2026-10-21", 225.5], ["2026-10-22", 223.16], ["2026-10-23", 227.61], ["2026-10-26", 223.41], ["2026-10-27", 219.41], ["2026-10-28", 220.12], ["2026-10-29", 204.1], ["2026-10-30", 191.72], ["2026-11-02", 187.08], ["2026-11-03", 191.05], ["2026-11-04", 189.88], ["2026-11-05", 183.29], ["2026-11-06", 153.68], ["2026-11-09", 154.9], ["2026-11-10", 148.6], ["2026-11-11", 152.44], ["2026-11-12", 152.29], ["2026-11-13", 149.99], ["2026-11-16", 149.94], ["2026-11-17", 140.98], ["2026-11-18", 135.05], ["2026-11-19", 133.01], ["2026-11-20", 134.65], ["2026-11-23", 139.58], ["2026-11-24", 140.81], ["2026-11-25", 144.39], ["2026-11-27", 145.95], ["2026-11-30", 144.98], ["2026-12-01", 146.13], ["2026-12-02", 144.77], ["2026-12-03", 142.33], ["2026-12-04", 136.45], ["2026-12-07", 133.37], ["2026-12-08", 139.53], ["2026-12-09", 133.59], ["2026-12-10", 128.5], ["2026-12-11", 122.23], ["2026-12-14", 124.12], ["2026-12-15", 123.56], ["2026-12-16", 122.45], ["2026-12-17", 128.94], ["2026-12-18", 127.69], ["2026-12-21", 129.55], ["2026-12-22", 127.43]], "VFC": [["2026-08-17", 14.31], ["2026-08-18", 14.14], ["2026-08-19", 14.2], ["2026-08-20", 13.79], ["2026-08-21", 14.2], ["2026-08-24", 14.14], ["2026-08-25", 13.69], ["2026-08-26", 13.73], ["2026-08-27", 13.48], ["2026-08-28", 13.51], ["2026-08-31", 13.28], ["2026-09-01", 12.94], ["2026-09-02", 13.07], ["2026-09-03", 12.99], ["2026-09-04", 13.29], ["2026-09-08", 13.05], ["2026-09-09", 12.76], ["2026-09-10", 12.56], ["2026-09-11", 13.11], ["2026-09-14", 13.01], ["2026-09-15", 12.65], ["2026-09-16", 12.67], ["2026-09-17", 12.87], ["2026-09-18", 12.73], ["2026-09-21", 12.99], ["2026-09-22", 13.49], ["2026-09-23", 13.46], ["2026-09-24", 13.62], ["2026-09-25", 14.08], ["2026-09-28", 14.35], ["2026-09-29", 14.43], ["2026-09-30", 13.99], ["2026-10-01", 14.34], ["2026-10-02", 14.26], ["2026-10-05", 14.2], ["2026-10-06", 14.38], ["2026-10-07", 14.31], ["2026-10-08", 14.46], ["2026-10-09", 14.93], ["2026-10-12", 15.71], ["2026-10-13", 15.99], ["2026-10-14", 16.4], ["2026-10-15", 16.92], ["2026-10-16", 16.77], ["2026-10-19", 17.06], ["2026-10-20", 17.38], ["2026-10-21", 17.07], ["2026-10-22", 17.4], ["2026-10-23", 17.18], ["2026-10-26", 16.87], ["2026-10-27", 16.95], ["2026-10-28", 17.15], ["2026-10-29", 18.24], ["2026-10-30", 18.21], ["2026-11-02", 19.3], ["2026-11-03", 19.94], ["2026-11-04", 20.83], ["2026-11-05", 20.22], ["2026-11-06", 20.25], ["2026-11-09", 20.78], ["2026-11-10", 20.64], ["2026-11-11", 20.54], ["2026-11-12", 19.93], ["2026-11-13", 20.58], ["2026-11-16", 20.05], ["2026-11-17", 20.24], ["2026-11-18", 20.86], ["2026-11-19", 19.84], ["2026-11-20", 19.21], ["2026-11-23", 19.93], ["2026-11-24", 20.81], ["2026-11-25", 21.37], ["2026-11-27", 22.14], ["2026-11-30", 20.7], ["2026-12-01", 20.58], ["2026-12-02", 20.23], ["2026-12-03", 19.39], ["2026-12-04", 19.37], ["2026-12-07", 18.83], ["2026-12-08", 18.48], ["2026-12-09", 18.8], ["2026-12-10", 17.97], ["2026-12-11", 18.1], ["2026-12-14", 17.7], ["2026-12-15", 17.47], ["2026-12-16", 17.47], ["2026-12-17", 18.01], ["2026-12-18", 18.26], ["2026-12-21", 17.6], ["2026-12-22", 17.39]]}, "news": {"ASTX": [], "TSLL": [], "IONL": [], "TSLR": [], "WDAY": [], "MU": ["Is Micron Stock a Buy Right Now?", "MU Stock $774: Micron Waits on Trump\u2019s Chip Export Call", "Micron Technology, Inc \u2013 Higher visibility over the next two years"], "IONX": [], "TEAM": [], "VFC": []}}</script>
+  <p class="foot">OVERREACTION research transmission &middot; paper record, not financial advice</p>
+</div>
+<script>
+  (function(){
+    // each theme carries its own layout (Frankie's call): no separate picker
+    var LMAP={ai:"insight",terminal:"pro",paper:"simple"};
+    function show(v){
+      document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});
+    }
+    var TKEY="edge_theme";
+    function theme(t){
+      document.body.setAttribute("data-etheme",t);
+      document.querySelectorAll(".etheme").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+      show(LMAP[t]||"insight");
+      try{localStorage.setItem(TKEY,t)}catch(e){}
+    }
+    document.querySelectorAll(".etheme").forEach(function(b){b.addEventListener("click",function(){theme(b.dataset.t)})});
+    document.querySelectorAll(".q").forEach(function(b){b.addEventListener("click",function(){
+      var e=b.parentElement.nextElementSibling; if(e&&e.classList.contains("exp"))e.classList.toggle("on");})});
+    var tsaved="ai"; try{tsaved=localStorage.getItem(TKEY)||"ai"}catch(e){}
+    theme(tsaved);
+  })();
+    // champions board modal
+    var CD = {};
+    try { CD = JSON.parse(document.getElementById("champ-data").textContent); } catch (e) {}
+    var modal = document.getElementById("champ-modal");
+    function sparkSvg(ser, pick) {
+      if (!ser || ser.length < 10) return "";
+      var target = pick.entry_px * (1 + pick.expected_pct / 100);
+      var vals = ser.map(function (p) { return p[1]; });
+      var lo = Math.min.apply(null, vals.concat([target])) * 0.995, hi = Math.max.apply(null, vals.concat([target])) * 1.005;
+      var span = (hi - lo) || 1, W = 640, H = 150, P = 8, PR = 120;
+      function X(i) { return P + i * (W - 2 * P - PR) / (ser.length - 1); }
+      function Y(v) { return H - P - (v - lo) / span * (H - 2 * P); }
+      var d = ser.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join(" ");
+      var xe = X(ser.length - 1), ye = Y(vals[vals.length - 1]), yt = Y(target);
+      var cone = Math.abs(yt - ye) * (1 - pick.p_win) + 9, col = pick.expected_pct >= 0 ? "#3dffa8" : "#ff5d7e";
+      return "<svg viewBox='0 0 " + W + " " + H + "' width='100%'>" +
+        "<path d='" + d + "' fill='none' stroke='#8a90b8' stroke-width='1.5'/>" +
+        "<path d='M " + xe + " " + ye + " L " + (W - P) + " " + (yt - cone) + " L " + (W - P) + " " + (yt + cone) + " Z' fill='" + col + "' opacity='.12'/>" +
+        "<line x1='" + xe + "' y1='" + ye + "' x2='" + (W - P) + "' y2='" + yt + "' stroke='" + col + "' stroke-width='1.8' stroke-dasharray='5 3'/>" +
+        "<circle cx='" + xe + "' cy='" + ye + "' r='3.5' fill='#38e0ff'/>" +
+        "<text x='" + (W - P) + "' y='" + Math.max(12, yt - cone - 4) + "' font-size='10' text-anchor='end' fill='" + col + "'>target " + target.toFixed(2) + " (" + (pick.expected_pct >= 0 ? "+" : "") + pick.expected_pct.toFixed(1) + "%)</text></svg>";
+    }
+    function openChamp(bucket, idx) {
+      var h = ((CD.grid || {})[bucket] || [])[idx];
+      if (!h || !modal) return;
+      var news = (CD.news || {})[h.symbol] || [];
+      var html = "<button class='mx' onclick='document.getElementById(\"champ-modal\").classList.remove(\"on\")'>close &times;</button>" +
+        "<div style='font-size:19px'><b class='num' style='color:var(--cy)'>" + h.symbol + "</b> <span class='mut' style='font-size:11px'>" + h.family + " &middot; " + (h.model || "").slice(0, 44) + "</span></div>" +
+        "<div class='num mut' style='font-size:11.5px;margin:4px 0 8px'>entry $" + h.entry_px.toFixed(2) +
+        " &middot; expects <b class='" + (h.expected_pct >= 0 ? "g" : "r") + "'>" + (h.expected_pct >= 0 ? "+" : "") + h.expected_pct.toFixed(1) + "%</b> in ~" + h.hold_days + " sessions" +
+        " &middot; won " + Math.round(h.p_win * 100) + "% of " + (h.n_history || 0).toLocaleString() + " past trades &middot; PF " + (h.pf == null ? "&mdash;" : h.pf) + "</div>" +
+        sparkSvg((CD.charts || {})[h.symbol], h) +
+        "<h2 style='margin-top:12px'>Why the model picked it</h2><p style='font-size:13px;line-height:1.6'>" + (h.why || "Entry conditions met on the latest bar.") + "</p>" +
+        "<h2 style='margin-top:12px'>News around it (last 7 days)</h2>" +
+        (news.length ? news.map(function (n) { return "<p style='font-size:12px'>&bull; " + n + "</p>"; }).join("") :
+          "<p class='mut' style='font-size:12px'>quiet &mdash; no tracked headlines this week; a pure price-pattern call</p>") +
+        "<p class='note' style='margin-top:10px'>Written before the outcome, graded after; dethronings stay on the record.</p>";
+      modal.querySelector(".mcard").innerHTML = html;
+      modal.classList.add("on");
+    }
+    if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("on"); });
+    window.openChamp = openChamp;
+  </script>
+</body>
+</html>
